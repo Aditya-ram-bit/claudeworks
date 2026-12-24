@@ -1,0 +1,13 @@
+{
+  "name": "claudeworks",
+  "version": "1.0.0",
+  "description": "Practical, ready-to-use skills for Claude: README writer, commit messages, PR descriptions, UI review, bug reports, release notes, study sheets and meeting action items.",
+  "author": {
+    "name": "Aditya",
+    "url": "https://github.com/Aditya-ram-bit"
+  },
+  "homepage": "https://github.com/Aditya-ram-bit/claudeworks",
+  "repository": "https://github.com/Aditya-ram-bit/claudeworks",
+  "license": "MIT",
+  "keywords": ["skills", "productivity", "git", "documentation", "design", "accessibility", "students"]
+}

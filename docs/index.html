@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>claudeworks: practical skills for Claude</title>
+<meta name="description" content="Open-source skills that make Claude better at READMEs, commit messages, pull requests, UI reviews, bug reports, release notes, studying and meetings.">
+<link rel="icon" href="icon.png">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  /* Self-hosted fonts (SIL Open Font License, see fonts/LICENSE.md) */
+  @font-face {
+    font-family: "Archivo";
+    src: url(fonts/archivo.woff2) format("woff2-variations"), url(fonts/archivo.woff2) format("woff2");
+    font-weight: 100 900;
+    font-stretch: 62% 125%;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Atkinson Hyperlegible";
+    src: url(fonts/atkinson-400.woff2) format("woff2");
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Atkinson Hyperlegible";
+    src: url(fonts/atkinson-700.woff2) format("woff2");
+    font-weight: 700;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "JetBrains Mono";
+    src: url(fonts/jetbrains-mono.woff2) format("woff2-variations"), url(fonts/jetbrains-mono.woff2) format("woff2");
+    font-weight: 100 800;
+    font-display: swap;
+  }
+
+  :root {
+    --mineral: #dde4e1;
+    --card: #f3f5f1;
+    --green: #2e4842;
+    --green-deep: #233833;
+    --ink: #18211f;
+    --muted: #4a5a55;
+    --signal: #f0c02e;
+    --steel: #9fb1ab;
+    --display: "Archivo", "Arial Narrow", sans-serif;
+    --body: "Atkinson Hyperlegible", system-ui, sans-serif;
+    --code: "JetBrains Mono", ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--mineral);
+    color: var(--ink);
+    font: 1.0625rem/1.55 var(--body);
+  }
+
+  a { color: inherit; text-underline-offset: 0.2em; }
+  a:hover { text-decoration-thickness: 2px; }
+
+  :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  .wrap {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding-inline: 1.5rem;
+  }
+
+  /* Header */
+  .site-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+  }
+  .wordmark {
+    font: 800 1.25rem/1 var(--display);
+    font-stretch: 125%;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+  .site-header nav a {
+    margin-left: 1.5rem;
+    font-weight: 700;
+  }
+
+  /* Hero */
+  .hero {
+    padding-top: 3rem;
+    padding-bottom: 3.5rem;
+  }
+  .hero h1 {
+    margin: 0;
+    max-width: 15ch;
+    font: 900 clamp(2.5rem, 7.5vw, 5.75rem)/0.95 var(--display);
+    font-stretch: 112%;
+    letter-spacing: -0.025em;
+  }
+  .hero .lede {
+    max-width: 38rem;
+    margin: 1.75rem 0 2rem;
+    font-size: 1.25rem;
+    color: var(--muted);
+  }
+
+  .command {
+    display: flex;
+    align-items: stretch;
+    max-width: 48rem;
+    background: var(--ink);
+    color: var(--card);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .command code {
+    flex: 1;
+    min-width: 0;
+    padding: 1rem 1.25rem;
+    font: 500 0.95rem/1.4 var(--code);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .command button {
+    flex: none;
+    border: 0;
+    padding: 0 1.25rem;
+    background: var(--signal);
+    color: var(--ink);
+    font: 700 1rem var(--body);
+    cursor: pointer;
+  }
+  .command button:hover { background: #f5cf55; }
+  .command button:focus-visible { outline-offset: -4px; }
+  .hero .alt {
+    margin: 0.85rem 0 0;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+
+  /* Cabinet */
+  .cabinet-section { padding-bottom: 4rem; }
+  .cabinet {
+    background: var(--green);
+    border-radius: 10px 10px 4px 4px;
+    padding: 1.25rem;
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.12),
+      inset 0 -6px 0 var(--green-deep),
+      0 24px 40px -24px rgba(24, 33, 31, 0.6);
+  }
+  .cabinet-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.25rem 0.25rem 1.1rem;
+    color: var(--card);
+  }
+  .cabinet-top h2 {
+    margin: 0;
+    font: 800 1.5rem/1.1 var(--display);
+    font-stretch: 100%;
+  }
+  .cabinet-top p {
+    margin: 0;
+    color: #c9d6d1;
+    font-size: 0.95rem;
+  }
+
+  .drawers {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .drawer {
+    position: relative;
+    width: 100%;
+    min-height: 9.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.9rem;
+    padding: 1.25rem 0.75rem 1rem;
+    border: 0;
+    border-radius: 4px;
+    background: linear-gradient(#3a5750, #34504a);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      inset 0 -3px 0 rgba(0, 0, 0, 0.18),
+      0 2px 0 var(--green-deep);
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+    transition: transform 180ms ease, box-shadow 180ms ease;
+  }
+  .drawer:hover { background: linear-gradient(#3e5c55, #37544d); }
+  .drawer:focus-visible { outline-color: var(--signal); }
+
+  .label {
+    display: block;
+    width: min(100%, 12rem);
+    padding: 0.55rem 0.6rem 0.5rem;
+    background: var(--card);
+    border: 3px solid var(--steel);
+    border-radius: 3px;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.18);
+    text-align: center;
+  }
+  .label strong {
+    display: block;
+    font: 700 1.05rem/1.15 var(--display);
+    font-stretch: 75%;
+    letter-spacing: 0.01em;
+  }
+  .label small {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.8rem;
+    line-height: 1.3;
+    color: var(--muted);
+  }
+  .pull {
+    width: 46%;
+    height: 0.55rem;
+    border-radius: 999px;
+    background: var(--steel);
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25), 0 2px 2px rgba(0, 0, 0, 0.2);
+  }
+
+  .drawer[aria-expanded="true"] {
+    transform: translateY(6px) scale(1.015);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 10px 18px -6px rgba(0, 0, 0, 0.55);
+    z-index: 1;
+  }
+  .drawer[aria-expanded="true"] .pull { background: var(--signal); }
+
+  /* Drawer contents */
+  .contents {
+    margin-top: 1.25rem;
+    background: var(--card);
+    border-radius: 4px;
+    padding: 1.75rem;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 2rem;
+  }
+  .contents h3 {
+    margin: 0 0 0.4rem;
+    font: 800 2rem/1.05 var(--display);
+    font-stretch: 85%;
+  }
+  .contents .what {
+    margin: 0 0 1.25rem;
+    font-size: 1.125rem;
+  }
+  .contents h4 {
+    margin: 0 0 0.5rem;
+    font: 700 1rem/1.3 var(--body);
+  }
+  .ask {
+    margin: 0 0 1.25rem;
+    padding: 0.9rem 1rem;
+    background: var(--mineral);
+    border-left: 4px solid var(--signal);
+    font: 400 0.95rem/1.5 var(--code);
+  }
+  .contents ul {
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+  .contents li + li { margin-top: 0.35rem; }
+  .contents .source {
+    display: inline-block;
+    margin-top: 0.25rem;
+    font-weight: 700;
+  }
+
+  /* Install */
+  .section-title {
+    margin: 0 0 0.5rem;
+    font: 900 clamp(2rem, 4.5vw, 3rem)/1 var(--display);
+    font-stretch: 108%;
+    letter-spacing: -0.02em;
+  }
+  .section-intro {
+    max-width: 40rem;
+    margin: 0 0 2rem;
+    color: var(--muted);
+  }
+  .install { padding-bottom: 4.5rem; }
+  .ways {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    border-top: 3px solid var(--ink);
+    padding-top: 1.5rem;
+  }
+  .ways > div, .contents > div { min-width: 0; }
+  .ways h3 {
+    margin: 0 0 0.5rem;
+    font: 800 1.25rem/1.2 var(--display);
+    font-stretch: 90%;
+  }
+  .ways p { margin: 0 0 0.85rem; }
+  pre {
+    margin: 0;
+    padding: 0.9rem 1rem;
+    background: var(--ink);
+    color: var(--card);
+    border-radius: 4px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: 400 0.85rem/1.6 var(--code);
+  }
+
+  /* Contribute */
+  .contribute {
+    padding-top: 3.5rem;
+    padding-bottom: 3.5rem;
+    background: var(--signal);
+  }
+  .contribute .wrap {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2rem;
+    align-items: end;
+  }
+  .contribute p { max-width: 38rem; margin: 0; font-size: 1.125rem; }
+  .button {
+    display: inline-block;
+    padding: 0.9rem 1.4rem;
+    background: var(--ink);
+    color: var(--card);
+    border-radius: 6px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .button:hover { background: #2a3633; }
+
+  footer {
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 900px) {
+    .drawers { grid-template-columns: repeat(2, 1fr); }
+    .contents, .ways { grid-template-columns: 1fr; }
+    .contribute .wrap { grid-template-columns: 1fr; align-items: start; }
+  }
+  @media (max-width: 520px) {
+    .wrap { padding-inline: 1.1rem; }
+    .hero { padding-top: 1.5rem; }
+    .cabinet { padding: 0.75rem; }
+    .cabinet-top { flex-direction: column; gap: 0.35rem; }
+    .drawers { gap: 0.5rem; }
+    .drawer { min-height: 8.25rem; }
+    .contents { padding: 1.25rem; }
+    .site-header nav a { margin-left: 1rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .drawer { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="wrap site-header">
+  <a class="wordmark" href="./">claudeworks</a>
+  <nav aria-label="Main">
+    <a href="#install">Install</a>
+    <a href="https://github.com/Aditya-ram-bit/claudeworks">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <section class="wrap hero">
+    <h1>Skills for the work you ask Claude to do every day.</h1>
+    <p class="lede">Eight open-source skills that teach Claude the careful way to write READMEs, commits and pull requests, review a UI, file a bug, ship release notes, revise for an exam and turn a meeting into action items.</p>
+    <div class="command">
+      <code id="install-cmd">/plugin install claudeworks --marketplace Aditya-ram-bit/claudeworks</code>
+      <button type="button" id="copy" aria-describedby="install-cmd">Copy</button>
+    </div>
+    <p class="alt">Run it in Claude Code. Using Claude in the browser or app? <a href="#install">Upload a skill instead.</a></p>
+  </section>
+
+  <section class="wrap cabinet-section" aria-labelledby="cabinet-title">
+    <div class="cabinet">
+      <div class="cabinet-top">
+        <h2 id="cabinet-title">Open a drawer</h2>
+        <p>Each skill does one job. Claude picks the right one from how you ask.</p>
+      </div>
+      <ul class="drawers" id="drawers"></ul>
+      <div class="contents" id="contents" role="region" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="wrap install" id="install" aria-labelledby="install-title">
+    <h2 class="section-title" id="install-title">Install</h2>
+    <p class="section-intro">Pick whichever fits how you use Claude. All three give you the same skills.</p>
+    <div class="ways">
+      <div>
+        <h3>Claude Code, all skills</h3>
+        <p>Installs the whole set as a plugin and keeps it updated.</p>
+        <pre><code>/plugin install claudeworks --marketplace Aditya-ram-bit/claudeworks</code></pre>
+        <p style="margin-top:0.85rem">On older versions, add the marketplace first:</p>
+        <pre><code>/plugin marketplace add Aditya-ram-bit/claudeworks
+/plugin install claudeworks@claudeworks</code></pre>
+      </div>
+      <div>
+        <h3>Claude Code, one skill</h3>
+        <p>Copy a single skill folder into your personal skills folder.</p>
+        <pre><code>git clone https://github.com/Aditya-ram-bit/claudeworks.git
+mkdir -p ~/.claude/skills
+cp -r claudeworks/skills/ui-review ~/.claude/skills/</code></pre>
+      </div>
+      <div>
+        <h3>Claude in the browser or app</h3>
+        <p>Download a skill's zip from the <a href="https://github.com/Aditya-ram-bit/claudeworks/releases/latest">latest release</a> and upload it where you add skills in Claude. Code execution needs to be on; <a href="https://support.claude.com/en/articles/12512180">Anthropic's guide</a> shows where.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="contribute" aria-labelledby="contribute-title">
+    <div class="wrap">
+      <div>
+        <h2 class="section-title" id="contribute-title">Got a job Claude should do better?</h2>
+        <p>Suggest a skill, report a result that missed, or add your own. Every skill here is a plain Markdown file you can read and improve.</p>
+      </div>
+      <a class="button" href="https://github.com/Aditya-ram-bit/claudeworks/blob/main/CONTRIBUTING.md">Read the contributing guide</a>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>claudeworks is MIT licensed and made by <a href="https://github.com/Aditya-ram-bit">Aditya</a>. It is a community project, not an Anthropic product.</p>
+</footer>
+
+<script>
+  const REPO = "https://github.com/Aditya-ram-bit/claudeworks/blob/main/skills/";
+  const SKILLS = [
+    {
+      id: "readme-writer",
+      short: "READMEs that run",
+      what: "Writes or fixes a README from what your code actually does.",
+      ask: "my repo has no README, can you write one?",
+      get: ["Quick start commands taken from your real scripts and manifests", "A usage example with its output", "A configuration table, and placeholders where only you know the answer"]
+    },
+    {
+      id: "commit-message",
+      short: "Commits that explain why",
+      what: "Turns your staged diff into a clear Conventional Commit message.",
+      ask: "write a commit message for what I've staged",
+      get: ["A short, specific subject line in your repo's existing style", "A body that says why, not just what", "A suggestion to split the commit when it mixes unrelated changes"]
+    },
+    {
+      id: "pr-description",
+      short: "PRs reviewers like",
+      what: "Writes a pull request title and description from your branch.",
+      ask: "write the PR description for this branch",
+      get: ["Summary, changes and linked issues", "Step-by-step testing instructions", "Risks, and where reviewers should look hardest"]
+    },
+    {
+      id: "ui-review",
+      short: "Ranked design fixes",
+      what: "Reviews a screen, mockup or front-end code like a senior product designer.",
+      ask: "does this landing page look professional? [screenshot]",
+      get: ["Fixes ranked from must-fix to polish", "Colour contrast checked with a WCAG script, with a passing colour suggested", "Exact CSS or component changes, not vague advice"]
+    },
+    {
+      id: "bug-report",
+      short: "Bugs others can reproduce",
+      what: "Turns messy notes, logs or a complaint into a reproducible issue.",
+      ask: "app keeps logging me out on my phone, help me file this",
+      get: ["Steps to reproduce, expected and actual behaviour", "Environment and trimmed logs, with secrets removed", "Severity, and unknowns flagged instead of guessed"]
+    },
+    {
+      id: "release-notes",
+      short: "Changelogs people read",
+      what: "Turns git history into release notes written for users.",
+      ask: "what changed since v1.2? write the changelog",
+      get: ["Breaking changes with upgrade steps", "Features and fixes in plain language", "A suggested version number, with the reason"]
+    },
+    {
+      id: "study-sheet",
+      short: "Revision that sticks",
+      what: "Turns lecture notes or a chapter into an exam-ready revision pack.",
+      ask: "exam on DBMS normalisation in 3 days, here are my notes",
+      get: ["A one-page summary and key terms in plain language", "Worked examples and common mistakes", "Practice questions with answers, and flashcards"]
+    },
+    {
+      id: "meeting-actions",
+      short: "Who does what, by when",
+      what: "Turns notes or a transcript into decisions and action items.",
+      ask: "here's the call transcript, who's doing what?",
+      get: ["Decisions and open questions", "An owner, task and due date table, with gaps marked", "A follow-up message ready to send"]
+    }
+  ];
+
+  const list = document.getElementById("drawers");
+  const panel = document.getElementById("contents");
+
+  function esc(s) {
+    return s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+
+  function open(index) {
+    const s = SKILLS[index];
+    list.querySelectorAll(".drawer").forEach((d, i) => d.setAttribute("aria-expanded", String(i === index)));
+    panel.setAttribute("aria-label", s.id);
+    panel.innerHTML = `
+      <div>
+        <h3>${esc(s.id)}</h3>
+        <p class="what">${esc(s.what)}</p>
+        <a class="source" href="${REPO}${s.id}/SKILL.md">Read the skill</a>
+      </div>
+      <div>
+        <h4>Try asking</h4>
+        <p class="ask">${esc(s.ask)}</p>
+        <h4>What you get</h4>
+        <ul>${s.get.map(g => `<li>${esc(g)}</li>`).join("")}</ul>
+      </div>`;
+  }
+
+  SKILLS.forEach((s, i) => {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "drawer";
+    b.setAttribute("aria-controls", "contents");
+    b.setAttribute("aria-expanded", "false");
+    b.innerHTML = `<span class="label"><strong>${esc(s.id)}</strong><small>${esc(s.short)}</small></span><span class="pull" aria-hidden="true"></span>`;
+    b.addEventListener("click", () => open(i));
+    li.appendChild(b);
+    list.appendChild(li);
+  });
+  open(0);
+
+  const copy = document.getElementById("copy");
+  copy.addEventListener("click", async () => {
+    const text = document.getElementById("install-cmd").textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      copy.textContent = "Copied";
+    } catch (e) {
+      const range = document.createRange();
+      range.selectNodeContents(document.getElementById("install-cmd"));
+      const sel = getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      copy.textContent = "Press Ctrl+C";
+    }
+    setTimeout(() => { copy.textContent = "Copy"; }, 2000);
+  });
+</script>
+</body>
+</html>

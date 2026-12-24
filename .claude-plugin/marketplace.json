@@ -1,0 +1,15 @@
+{
+  "name": "claudeworks",
+  "description": "Practical skills for Claude that help with everyday work: docs, git, design review, bug reports, release notes, studying and meetings.",
+  "owner": {
+    "name": "Aditya",
+    "url": "https://github.com/Aditya-ram-bit"
+  },
+  "plugins": [
+    {
+      "name": "claudeworks",
+      "source": "./",
+      "description": "8 skills: readme-writer, commit-message, pr-description, ui-review, bug-report, release-notes, study-sheet, meeting-actions"
+    }
+  ]
+}
