@@ -1,0 +1,38 @@
+name: Skill problem
+description: A skill gave a wrong, unhelpful or badly formatted result
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: skill
+    attributes:
+      label: Which skill?
+      options:
+        - readme-writer
+        - commit-message
+        - pr-description
+        - ui-review
+        - bug-report
+        - release-notes
+        - study-sheet
+        - meeting-actions
+    validations:
+      required: true
+  - type: textarea
+    id: prompt
+    attributes:
+      label: What did you ask?
+      description: Remove anything private before pasting.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What went wrong?
+      description: What you got, and what you expected instead.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where were you using it?
+      placeholder: "Claude Code 2.x / claude.ai / API"
